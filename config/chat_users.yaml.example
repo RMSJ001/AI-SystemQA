@@ -1,0 +1,20 @@
+# Chat Bot Rule · 用户列表（示例模板）
+# 每行 = 昵称 -> Soul / User / Rule 的绑定；三个引用值是 vault 里的 MD 文件名（不含 .md）。
+# robot = 所属机器人（机器人列表里的 id，留空 = 全局通用，兼容旧数据）；
+# 同名昵称可以给不同机器人各配一行，唯一键是 (robot, 昵称)。
+# Users 目录存的是「机器人习惯」，这里的 user 是面对该会话时的习惯覆盖。
+# rule 可多选：真源是 rules 列表，rule 保留第一篇作为旧版兼容镜像；
+# 多篇按选择顺序注入 prompt，需同时满足，冲突时以靠后一篇为准。
+# 留空表示未指定。Soul/Users/Rule 文档本体仍在 Obsidian vault 中维护。
+#
+# 部署：复制本文件为 chat_users.yaml 并填入真实值。
+users:
+- id: replace_with_user_id
+  nickname: 你的用户昵称
+  robot: replace_with_robot_id
+  soul: 示例-Soul
+  user: 示例-User
+  note: ''
+  rules:
+  - 示例-Rule
+  rule: 示例-Rule

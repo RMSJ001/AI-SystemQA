@@ -1,0 +1,17 @@
+# Chat Bot Rule · 机器人列表（示例模板）
+# 每行 = 一个机器人实例：name 是它在应用程序里的昵称（如微信昵称），
+# app 是消息平台（当前只有 wechat），soul 是 3B-Memory/Soul/ 的 MD 文档名，
+# user 是该机器人的默认习惯（3B-Memory/Users/ 的 MD 文档名，不是对端用户画像）。
+# dm_reply_probability = 私聊回复概率 0-100（默认 100 = 全应答）；
+#   挡位建议 0 / 10 / 30 / 50 / 70 / 100，群聊概率在群消息列表里按群单独配。
+# 只存引用名称；Soul / Users 文档本体仍在 Obsidian vault 中维护。
+#
+# 部署：复制本文件为 chat_robots.yaml 并填入真实值。
+# 真实登记表含个人昵称与内部 ID，已排除在公开仓库之外。
+robots:
+- id: replace_with_robot_id
+  name: 你的机器人昵称
+  app: wechat
+  soul: 示例-Soul
+  user: 示例-User
+  dm_reply_probability: 100

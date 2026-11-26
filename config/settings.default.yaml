@@ -1,0 +1,130 @@
+# 3B AI System - PORTABLE package config
+# Relative paths are resolved against the package root (app/paths.py), NOT the cwd.
+# You may use absolute paths too. Override at runtime with 3B_* environment vars.
+# Factory baseline of this release: config/settings.default.yaml
+
+# 3B AI 系统 · 框架配置
+# 说明：所有模块共享此配置；密钥等敏感项用 ${ENV_VAR} 从环境变量注入。
+# 约定：Obsidian API Key 一律「不写明文」——运行时按
+#       环境变量 > ${ENV} 占位符 > Obsidian 插件 data.json 的顺序自动解析。
+app:
+  name: "3B AI System"
+  host: "127.0.0.1"
+  port: 8080
+
+console:
+  enabled: true
+
+# Memory System：Obsidian vault 的 3B-Memory/ 下按用途分子目录：
+#   Soul/              = Soul 人格设定 MD 文档（走 MCP，可新增/编辑/删除）
+#   Users/             = Users 机器人习惯设定 MD 文档（走 MCP，可新增/编辑/删除）
+#   Permanent memory/<bot_id>/  = 该机器人的核心记忆唯一真源（走 MCP，一条记忆一篇笔记）
+#   Temporary memory/<bot_id>/  = 该机器人的临时记忆流水（本地文件直写，不走 MCP）
+#   两个目录下面各按机器人单独建一层目录（v0.9）；不带 <bot_id> 的顶层路径是
+#   迁移前的 legacy 布局，仍可读但不再写入。机器人身份卡见各目录下 _robot.md。
+# Chat Bot Rule 的 Rule 文档单独放在 vault 根级 Rule/（不是 3B-Memory 的子目录）：
+#   Rule/<名称>.md     = 回复规则知识库（走 MCP，可新增/编辑/删除）；
+#                        frontmatter 可选 `keywords: [触发词...]`，或正文写 `## 触发词` 段；
+#                        正文 `## 回复规则` 进 prompt，`## 固定回复`（形如 `1 => 2`）
+#                        命中即直返：不调模型、不检索记忆、绕过群聊概率。
+# 会话上下文仍在内存 / SQLite；临时记忆是高频逐行 append，故不经过 MCP 握手校验。
+# Soul / Users / Rule 文档的 frontmatter `bots: [机器人ID...]` 决定它属于哪些机器人；
+# 留空 = 全局通用。不同机器人取用各自的 Soul / Users / Rule，无需复制文件。
+# 机器人列表（机器人名字/微信昵称 -> 应用程序 + Soul + 默认习惯 User + 私聊回复概率）存 config/chat_robots.yaml；
+#   应用程序当前只做微信（app: wechat），白名单见 app/bot/robot_profiles.py 的 APPS；
+#   条目 id 同时是 Permanent memory/<id>/ 与 Temporary memory/<id>/ 的目录名；
+#   dm_reply_probability = 私聊回复概率 0-100（默认 100 = 全应答，0 = 只留档不回）。
+# 用户列表（(所属机器人, 昵称) -> Soul/User/Rule 绑定）是路由配置，存 config/chat_users.yaml；
+# 群消息列表（(所属机器人, 群名称) -> 同上绑定 + 按群回复概率策略）存 config/chat_groups.yaml；
+#   所属机器人存 bot_id，留空 = 全局通用；Users 目录存的是机器人习惯，不是对端用户画像。
+# 三张表都是路由配置（本地 YAML），设定正文仍以 Obsidian vault 的 MD 为唯一真源。
+# 群聊回复概率判定链照搬 127.0.0.1:5000 旧平台，实现见 app/bot/group_reply.py；
+# 差异：旧平台手填全局关键词列表，这里每行选一篇 Rule 文档（字段 rule_trigger），
+#       触发词从该文档的 keywords / ## 触发词 段读取，不配就不触发。
+# 私聊没有触发词网关，回不回由机器人列表的 dm_reply_probability 掷点决定；
+# 挡位 0 / 10 / 30 / 50 / 70 / 100，见 app/bot/group_reply.py 的 PROBABILITY_TIERS。
+memory:
+  db_path: "data/memory.db"        # 会话上下文 / 兼容层（SQLite）
+  short_term_max: 20               # 短期上下文窗口
+  long_term_source: "obsidian"     # 唯一真源：obsidian
+  core_max: 50                     # 旧平台逻辑：核心记忆上限 50 条
+  temp_lines_trigger: 30           # 旧平台逻辑：临时记忆满 30 行触发总结
+  poll_interval_sec: 60            # 旧平台逻辑：60 秒定时轮询
+  importance_weight: 0.6           # 旧平台逻辑：淘汰评分 0.6×重要度
+  age_weight: 0.4                  # 旧平台逻辑：− 0.4×存在小时数
+  inject_top_k: 5                  # 唯一改动点：注入由全量改为 top-k 检索
+  per_robot_memory: true           # 每个机器人在 Permanent/Temporary memory 下各有独立目录
+  temp_in_vault: true              # 临时记忆写入 vault 的 3B-Memory/Temporary memory/
+  temp_dir: "data/memory_temp"     # temp_in_vault=false 或 vault 不可用时的本地回退目录
+
+models:
+  active: deepseek
+  providers:
+  - name: mock
+    type: mock
+    model: mock-3b
+    params:
+      temperature: 0.7
+      max_tokens: 2000
+    remove_parentheses: false
+  - name: openai-compatible
+    type: openai
+    base_url: ${OPENAI_BASE_URL}
+    api_key: ${OPENAI_API_KEY}
+    model: gpt-4o-mini
+    params:
+      temperature: 0.7
+      max_tokens: 2000
+    remove_parentheses: false
+  - name: deepseek
+    type: openai
+    base_url: https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1
+    api_key: ${DEEPSEEK_API_KEY}
+    model: qwen3.8-flash
+    params:
+      temperature: 0.7
+      max_tokens: 2000
+    remove_parentheses: false
+bot:
+  enabled_adapters: ["web"]   # 可加 "wechat" 接入旧 wechatbot-new-offline
+  # 微信适配器（Start Bot 拉起的独立进程）：只做收消息/发消息，
+  #   判定、Soul/User/Rule、模型、记忆全部留在控制台 :8080。
+  #   python 必须指向旧平台自带的 3.12 解释器（wxbot 依赖 cp312 编译扩展），
+  #   留空则自动取 workdir/python.exe。
+  #   adapter 与旧平台共用 workdir 下的 .bot_instance.lock，避免两边同时监听。
+  adapter:
+    enabled: true
+    workdir: runtime/wechat
+    python: ''                    # 留空 = <workdir>/python.exe
+    script: adapter/wx_adapter.py
+  # 机器人身份现在由「Chat Bot Rule › 机器人列表」(config/chat_robots.yaml) 登记，
+  #   登记项会自动并入 Soul / Users / Rule 的机器人筛选下拉与绑定标签。
+  # 下面这条是 Web 调试用的历史预设：仍按老逻辑参与筛选候选（settings.yaml 预设 ∪ 文档 bots id）。
+  # 文档里也可以写未登记的 id，系统会自动收集进筛选下拉（无需先登记）。
+  robots:
+    - id: default
+      name: 默认机器人（Web）
+      adapter: web
+  # 消息合并：控制台「总控台 › 机器人运行状态」可调；
+  #   适配器每 5 秒随心跳拉一次，改完不用重启机器人即生效。
+  batch:
+    silence: 5.0          # 秒；静默窗口，每条新消息重置计时
+    max_wait: 5.0         # 秒；一批从第一条起算的硬上限
+    max_items: 5          # 条；一批最多合并多少条
+
+# Obsidian（设置 > Obsidian 链接状态）
+# 两个 vault 的插件端口已错开：WechatBot-KB=27122（本系统目标）、CICI-IMA=27123。
+# endpoint 必须带 MCP 路径 /mcp/；程序仍会做仓库身份校验，防止写错仓库。
+obsidian:
+  endpoint: http://127.0.0.1:27122/mcp/
+  connector: obsidian
+  vault: WechatBot-KB
+  vault_path: vault/WechatBot-KB
+  plugin_data: .obsidian/plugins/obsidian-local-rest-api/data.json
+  api_key_env: OBSIDIAN_API_KEY
+  memory_root: 3B-Memory
+  soul_dir: Soul                      # Soul 人格设定 MD 文档（3B-Memory 子目录，走 MCP）
+  users_dir: Users                    # Users 用户设定 MD 文档（3B-Memory 子目录，走 MCP）
+  permanent_dir: Permanent memory     # 核心记忆（3B-Memory 子目录，走 MCP）
+  temporary_dir: Temporary memory    # 临时记忆流水（3B-Memory 子目录，本地直写）
+  rule_dir: Rule                      # Rule 回复规则知识库（vault 根级目录，走 MCP）

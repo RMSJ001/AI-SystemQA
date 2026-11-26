@@ -1,0 +1,38 @@
+{
+  "version": "1.2.0",
+  "codename": "Portable",
+  "config_schema": 2,
+  "data_schema": 1,
+  "min_upgrade_from": "1.0.0",
+  "runtime": {
+    "os": "windows-x64",
+    "console_python": "3.13",
+    "adapter_python": "3.12"
+  },
+  "protected_paths": [
+    ".env",
+    "config",
+    "data",
+    "vault",
+    "backups",
+    "logs",
+    "bots"
+  ],
+  "replaced_on_upgrade": [
+    "app",
+    "adapter",
+    "runtime",
+    "version.json",
+    "build.json",
+    "CHANGELOG.md",
+    "MANIFEST.sha256",
+    "3bctl.ps1",
+    "start.bat",
+    "stop.bat",
+    "install.bat",
+    "README-deploy.md",
+    "diagnose_reply.py",
+    "requirements.txt"
+  ],
+  "summary": "离线可移植版：内嵌两套 Python 运行时，路径相对包根解析，引入版本号 / 构建号 / 升级回滚机制"
+}

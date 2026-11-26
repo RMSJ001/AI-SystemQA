@@ -1,0 +1,28 @@
+# Chat Bot Rule · 群消息列表（示例模板）
+# 每行 = 群名称 -> Soul / User / Rule 的绑定 + 备注 + 群聊回复策略。
+# 三个引用值是 vault 里的 MD 文件名（不含 .md）；留空表示未指定。
+# rule 可多选（rules 列表为真源，rule 保留第一篇兼容旧版）。
+# rule_trigger 也可多选（rule_triggers 列表为真源）；多篇触发词合并后任一命中即开门。
+# robot = 所属机器人（机器人列表里的 id，留空 = 全局通用）；同一群可给不同机器人各配一行。
+# rule_trigger = 触发用的 Rule 文档名，触发词来自该文档的 keywords / ## 触发词 段。
+# reply_probability 0-100，照搬 127.0.0.1:5000 的判定链，详见 group_reply.py。
+#
+# 部署：复制本文件为 chat_groups.yaml 并填入真实值。
+groups:
+- id: replace_with_group_id
+  group_name: 你的群名称
+  robot: replace_with_robot_id
+  soul: 示例-Soul
+  user: 示例-User
+  note: ''
+  rules:
+  - 示例-Rule
+  rule: 示例-Rule
+  reply_probability: 50
+  rule_ignore_probability: true
+  accept_all: false
+  at_reply: false
+  rule_reply: true
+  rule_triggers:
+  - 示例-Rule
+  rule_trigger: 示例-Rule

@@ -1,0 +1,21 @@
+# 负面情绪档位 · 机器可读真源（仅服务于本机器人）
+#
+# 必须与 vault 的 Rule/野生系统-Rule.md「Rule 2.A 档位表」逐项一致。
+# 改档位时两处都要同步：Rule 给模型看（决定给分与语气），本文件给代码看（决定统计分组）。
+# 只统计负面情绪：delta <= 0 或 kind=lottery 一律不归入任何档。
+# 落在所有区间之外的正数（含 601~999 隔离带）归入「未分档」，便于发现模型给分越界。
+
+tiers:
+  - key: speechless
+    label: 轻微无语
+    min: 10
+    max: 99
+  - key: broken
+    label: 明显破防
+    min: 100
+    max: 600
+  - key: top
+    label: 顶级被噎
+    min: 1000
+    max: 1888
+

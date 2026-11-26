@@ -1,0 +1,14 @@
+{
+    "version": "1.2.0",
+    "build": "20261108-173844",
+    "built_at": "2026-11-08 17:40:03",
+    "built_on": "USER-20260413TJ",
+    "source_root": "E:\\AI Work\\3B AI 系统搭建",
+    "console_python": "Python 3.13.14",
+    "adapter_python": "Python 3.12.9",
+    "includes_secrets": true,
+    "includes_vault": true,
+    "includes_data": true,
+    "package_name": "3B-AI-System-1.2.0-win-x64",
+    "sync_note": "in-place patch sync from source tree (version unchanged, manifest refreshed)"
+}

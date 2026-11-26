@@ -1,0 +1,8 @@
+# 情绪值账本能力 · 仅对父目录名指定的机器人 ID 生效
+# 删掉整个 emotion_ledger/ 目录即完全停用，平台核心无需任何改动。
+name: emotion-ledger
+event: bot.replied
+enabled: true
+entry: handler.py
+callable: on_event
+bots: [e83ead35545d]

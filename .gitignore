@@ -1,0 +1,37 @@
+# ===== 密钥 / 本地环境 =====
+.env
+.env.*
+!.env.example
+!config/.env.example
+
+# ===== 人格 / 记忆 / 规则数据（不公开）=====
+vault/
+情绪值报告.md
+
+# ===== 真实运行登记表（含个人昵称/ID，用 *.yaml.example 模板替代）=====
+config/chat_robots.yaml
+config/chat_users.yaml
+config/chat_groups.yaml
+
+# ===== 运行时 / 依赖 / 备份 / 日志 =====
+runtime/
+backups/
+logs/
+data/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.log
+view_emotion.log
+view_emotion.path
+
+# ===== 构建产物 / 校验清单 =====
+MANIFEST.sha256
+build/
+dist/
+
+# ===== 工具本地状态 =====
+.workbuddy/
